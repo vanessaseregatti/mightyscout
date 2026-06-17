@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baggio Café — Influencer Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f8f8f7;
+    --bg3: #f2f1ef;
+    --border: #e8e7e4;
+    --border2: #d4d3cf;
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9a96;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --green: #16a34a;
+    --red: #dc2626;
+    --sidebar: 240px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar);
+    min-width: var(--sidebar);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-logo-dot {
+    width: 24px;
+    height: 24px;
+    background: var(--text);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar-logo-dot svg {
+    width: 12px;
+    height: 12px;
+    fill: white;
+  }
+
+  .sidebar-subtitle {
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: 32px;
+  }
+
+  .sidebar-section {
+    padding: 12px 16px 8px;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .campaign-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-bottom: 2px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .campaign-item:hover { background: var(--bg3); }
+
+  .campaign-item.active {
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .campaign-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    flex-shrink: 0;
+  }
+
+  .campaign-dot.paused { background: var(--text3); }
+
+  .campaign-name {
+    font-size: 12.5px;
+    color: var(--text);
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+
+  .campaign-item.active .campaign-name { font-weight: 500; }
+
+  .campaign-count {
+    font-size: 11px;
+    color: var(--text3);
+    flex-shrink: 0;
+  }
+
+  .sidebar-loading {
+    padding: 16px;
+    color: var(--text3);
+    font-size: 12px;
+  }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    background: white;
+  }
+
+  .topbar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .topbar-date {
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .topbar-date svg {
+    width: 14px;
+    height: 14px;
+    color: var(--text3);
+  }
+
+  .topbar-badge {
+    background: var(--blue);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  /* TAB BAR */
+  .tabbar {
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    flex-shrink: 0;
+    background: white;
+  }
+
+  .tab {
+    padding: 12px 16px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+  }
+
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--text); border-bottom: 2px solid var(--text); }
+
+  /* CONTENT */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--bg);
+  }
+
+  /* OVERVIEW CARDS */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .metric-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+  }
+
+  .metric-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .metric-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .metric-table {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 16px;
+  }
+
+  .metric-col label {
+    display: block;
+    font-size: 10.5px;
+    color: var(--text3);
+    margin-bottom: 2px;
+  }
+
+  .metric-col .value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .metric-col .value.large {
+    font-size: 24px;
+  }
+
+  .metric-col .delta {
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .delta.up { color: var(--green); }
+  .delta.down { color: var(--red); }
+  .delta.neutral { color: var(--text3); }
+
+  .chart-wrap {
+    height: 90px;
+    margin-top: 4px;
+  }
+
+  /* INFLUENCER TABLE */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .section-count {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-family: var(--font);
+    color: var(--text);
+    background: white;
+    outline: none;
+    transition: border 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--blue); }
+  .search-input::placeholder { color: var(--text3); }
+
+  .filter-select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12px;
+    font-family: var(--font);
+    color: var(--text);
+    background: white;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .table-wrap {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  thead th:hover { color: var(--text2); }
+  thead th.sort-asc::after { content: ' ↑'; }
+  thead th.sort-desc::after { content: ' ↓'; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg2); }
+
+  tbody td {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .influencer-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--bg3);
+  }
+
+  .avatar-fallback {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+
+  .influencer-name {
+    font-weight: 500;
+    font-size: 12.5px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+  }
+
+  .influencer-handle {
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+  }
+
+  .platform-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .platform-badge.instagram { background: #fce7f3; color: #9d174d; }
+  .platform-badge.tiktok { background: #f0fdf4; color: #166534; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .status-badge.posted { background: #dcfce7; color: #166534; }
+  .status-badge.waiting { background: #fef9c3; color: #854d0e; }
+  .status-badge.other { background: var(--bg3); color: var(--text2); }
+
+  .num-cell { font-variant-numeric: tabular-nums; }
+
+  /* EMPTY / LOADING */
+  .state-box {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text3);
+  }
+
+  .state-box h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .state-box p { font-size: 12.5px; }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    justify-content: flex-end;
+  }
+
+  .page-btn {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: var(--font);
+    cursor: pointer;
+    background: white;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .page-btn:hover { background: var(--bg2); }
+  .page-btn.active { background: var(--text); color: white; border-color: var(--text); }
+  .page-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* API KEY MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+
+  .modal {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  .modal h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .modal p {
+    font-size: 12.5px;
+    color: var(--text2);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .modal label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .modal input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: var(--font);
+    outline: none;
+    margin-bottom: 16px;
+    transition: border 0.15s;
+  }
+
+  .modal input:focus { border-color: var(--blue); }
+
+  .modal-btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--text);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .modal-btn:hover { opacity: 0.85; }
+
+  .error-msg {
+    color: var(--red);
+    font-size: 11.5px;
+    margin-top: -10px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <h2>Baggio Café Dashboard</h2>
+    <p>Insira seu token de acesso do MightyScout para carregar os dados das campanhas.</p>
+    <label>Token de acesso</label>
+    <input type="password" id="tokenInput" placeholder="Cole seu token aqui..." autocomplete="off">
+    <div class="error-msg" id="tokenError">Token inválido. Verifique e tente novamente.</div>
+    <button class="modal-btn" onclick="initDashboard()">Entrar</button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-dot">
+        <svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4"/></svg>
+      </div>
+      Baggio Café
+    </div>
+    <div class="sidebar-subtitle">Influencer Dashboard</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Campanhas</div>
+    <div id="campaignList">
+      <div class="sidebar-loading">Carregando...</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Selecione uma campanha</div>
+    <div class="topbar-date" id="topbarDate"></div>
+    <div class="topbar-badge" id="topbarBadge" style="display:none">LIVE</div>
+  </div>
+
+  <div class="tabbar">
+    <button class="tab active" onclick="switchTab('overview', this)">Visão geral</button>
+    <button class="tab" onclick="switchTab('influencers', this)">Influencers</button>
+  </div>
+
+  <div class="content" id="mainContent">
+    <div class="state-box">
+      <h3>Selecione uma campanha</h3>
+      <p>Escolha uma campanha na barra lateral para ver os dados.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const API_BASE = 'https://mightyscout.com/api/v1';
+let TOKEN = '';
+let currentCampaign = null;
+let allProfiles = [];
+let chartInstances = {};
+let sortCol = 'followers_count';
+let sortDir = 'desc';
+let searchQuery = '';
+let platformFilter = 'all';
+let currentPage = 1;
+const PER_PAGE = 30;
+
+// ---- HELPERS ----
+function fmt(n) {
+  if (n == null) return '—';
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace('.0','') + 'm';
+  if (n >= 1000) return (n/1000).toFixed(1).replace('.0','') + 'k';
+  return n.toLocaleString('pt-BR');
+}
+
+function fmtMoney(n) {
+  if (n == null) return '—';
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'm';
+  if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'k';
+  return '$' + n.toFixed(0);
+}
+
+function fmtDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts * 1000);
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function getInitials(name) {
+  if (!name) return '?';
+  return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => c.destroy());
+  chartInstances = {};
+}
+
+// ---- API ----
+async function fetchAPI(endpoint) {
+  const url = `${API_BASE}/${endpoint}&token=${TOKEN}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+// ---- INIT ----
+async function initDashboard() {
+  const input = document.getElementById('tokenInput');
+  TOKEN = input.value.trim();
+  if (!TOKEN) return;
+
+  try {
+    const data = await fetchAPI('campaigns?');
+    if (data.status !== 'ok') throw new Error();
+    document.getElementById('apiModal').style.display = 'none';
+    renderSidebar(data.data.campaigns);
+    if (data.data.campaigns.length > 0) {
+      loadCampaign(data.data.campaigns[0]);
+    }
+  } catch(e) {
+    document.getElementById('tokenError').style.display = 'block';
+  }
+}
+
+// ---- SIDEBAR ----
+function renderSidebar(campaigns) {
+  const list = document.getElementById('campaignList');
+  list.innerHTML = campaigns.map(c => `
+    <button class="campaign-item" onclick="loadCampaign(${JSON.stringify(c).replace(/"/g,'&quot;')})" id="camp-${c.slug}">
+      <div class="campaign-dot ${c.paused ? 'paused' : ''}"></div>
+      <span class="campaign-name">${c.name}</span>
+      <span class="campaign-count">${fmt(c.profiles_count)}</span>
+    </button>
+  `).join('');
+}
+
+function setActiveItem(slug) {
+  document.querySelectorAll('.campaign-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById(`camp-${slug}`);
+  if (el) el.classList.add('active');
+}
+
+// ---- LOAD CAMPAIGN ----
+async function loadCampaign(campaign) {
+  currentCampaign = campaign;
+  setActiveItem(campaign.slug);
+  allProfiles = [];
+  currentPage = 1;
+
+  // topbar
+  document.getElementById('topbarTitle').textContent = campaign.name;
+  const start = fmtDate(campaign.user_input_start_at);
+  const end = campaign.user_input_end_at ? fmtDate(campaign.user_input_end_at) : 'Hoje';
+  document.getElementById('topbarDate').innerHTML = `
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="2" y="2" width="12" height="12" rx="2"/><line x1="5" y1="1" x2="5" y2="4"/><line x1="11" y1="1" x2="11" y2="4"/><line x1="2" y1="7" x2="14" y2="7"/>
+    </svg>
+    ${start} — ${end}
+  `;
+  const badge = document.getElementById('topbarBadge');
+  badge.style.display = !campaign.paused && !campaign.user_input_end_at ? 'inline-block' : 'none';
+
+  // show loading
+  destroyCharts();
+  document.getElementById('mainContent').innerHTML = `<div class="state-box"><div class="spinner"></div><p>Carregando dados da campanha...</p></div>`;
+
+  try {
+    const data = await fetchAPI(`campaigns/${campaign.slug}?`);
+    const camp = data.data;
+    allProfiles = camp.profiles || [];
+    renderCurrentTab(camp);
+  } catch(e) {
+    document.getElementById('mainContent').innerHTML = `<div class="state-box"><h3>Erro ao carregar</h3><p>Não foi possível buscar os dados desta campanha.</p></div>`;
+  }
+}
+
+// ---- TAB SWITCHING ----
+let currentTab = 'overview';
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  if (currentCampaign && allProfiles.length >= 0) {
+    renderCurrentTab(null);
+  }
+}
+
+function renderCurrentTab(camp) {
+  destroyCharts();
+  if (currentTab === 'overview') {
+    renderOverview(camp || { profiles: allProfiles, ...currentCampaign });
+  } else {
+    renderInfluencers();
+  }
+}
+
+// ---- OVERVIEW ----
+function renderOverview(camp) {
+  const profiles = allProfiles;
+
+  // aggregate metrics
+  const totalReach = profiles.reduce((s,p) => s + (p.followers_count || 0), 0);
+  const totalEngagements = profiles.reduce((s,p) => s + (p.engagement_count || 0), 0);
+  const totalPosts = profiles.reduce((s,p) => s + (p.posts_count || 0), 0);
+  const totalMediaValue = profiles.reduce((s,p) => s + (p.campaign_sales_dollar || 0), 0);
+  const totalImpressions = profiles.reduce((s,p) => s + (p.median_video_views || 0), 0);
+  const totalFollowings = profiles.reduce((s,p) => s + (p.followings_count || 0), 0);
+
+  const postedProfiles = profiles.filter(p => p.status === 'posted');
+  const waitingProfiles = profiles.filter(p => p.status !== 'posted');
+  const igProfiles = profiles.filter(p => p.type === 'instagram');
+  const ttProfiles = profiles.filter(p => p.type === 'tiktok');
+
+  const engRate = totalReach > 0 ? ((totalEngagements / totalReach) * 100).toFixed(2) : '0.00';
+
+  // Build sparkline data from profiles sorted by followers (proxy for timeline)
+  const sorted = [...profiles].sort((a,b) => (a.followers_count||0)-(b.followers_count||0));
+  const chunk = Math.ceil(sorted.length / 7) || 1;
+  const days = ['D1','D2','D3','D4','D5','D6','D7'];
+  const engByDay = days.map((_,i) => {
+    const slice = sorted.slice(i*chunk, (i+1)*chunk);
+    return slice.reduce((s,p) => s + (p.engagement_count||0), 0);
+  });
+  const reachByDay = days.map((_,i) => {
+    const slice = sorted.slice(i*chunk, (i+1)*chunk);
+    return slice.reduce((s,p) => s + (p.followers_count||0), 0);
+  });
+  const impByDay = days.map((_,i) => {
+    const slice = sorted.slice(i*chunk, (i+1)*chunk);
+    return slice.reduce((s,p) => s + (p.median_video_views||0), 0);
+  });
+  const mvByDay = days.map((_,i) => {
+    const slice = sorted.slice(i*chunk, (i+1)*chunk);
+    return slice.reduce((s,p) => s + (p.campaign_sales_dollar||0), 0);
+  });
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="overview-grid">
+
+      <!-- EMV / Media Value -->
+      <div class="metric-card">
+        <div class="metric-card-header">
+          <span class="metric-card-title">Media Value</span>
+        </div>
+        <div class="metric-row" style="margin-bottom:14px">
+          <div class="metric-col">
+            <label>Total</label>
+            <div class="value large">${fmtMoney(totalMediaValue) === '$0' ? '—' : fmtMoney(totalMediaValue)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Instagram</label>
+            <div class="value">${fmtMoney(igProfiles.reduce((s,p)=>s+(p.campaign_sales_dollar||0),0)) === '$0' ? '—' : fmtMoney(igProfiles.reduce((s,p)=>s+(p.campaign_sales_dollar||0),0))}</div>
+          </div>
+          <div class="metric-col">
+            <label>TikTok</label>
+            <div class="value">${fmtMoney(ttProfiles.reduce((s,p)=>s+(p.campaign_sales_dollar||0),0)) === '$0' ? '—' : fmtMoney(ttProfiles.reduce((s,p)=>s+(p.campaign_sales_dollar||0),0))}</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartMV"></canvas></div>
+      </div>
+
+      <!-- Content Count -->
+      <div class="metric-card">
+        <div class="metric-card-header">
+          <span class="metric-card-title">Content Count</span>
+        </div>
+        <div class="metric-row" style="margin-bottom:14px">
+          <div class="metric-col">
+            <label>Total posts</label>
+            <div class="value large">${fmt(totalPosts)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Profiles postaram</label>
+            <div class="value">${fmt(postedProfiles.length)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Aguardando</label>
+            <div class="value">${fmt(waitingProfiles.length)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Instagram</label>
+            <div class="value">${fmt(igProfiles.length)}</div>
+          </div>
+          <div class="metric-col">
+            <label>TikTok</label>
+            <div class="value">${fmt(ttProfiles.length)}</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartContent"></canvas></div>
+      </div>
+
+      <!-- Engagement -->
+      <div class="metric-card">
+        <div class="metric-card-header">
+          <span class="metric-card-title">Engagement</span>
+        </div>
+        <div class="metric-row" style="margin-bottom:14px">
+          <div class="metric-col">
+            <label>Total</label>
+            <div class="value large">${fmt(totalEngagements)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Eng. Rate</label>
+            <div class="value">${engRate}%</div>
+          </div>
+          <div class="metric-col">
+            <label>Média/perfil</label>
+            <div class="value">${profiles.length ? fmt(Math.round(totalEngagements/profiles.length)) : '—'}</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartEng"></canvas></div>
+      </div>
+
+      <!-- Impressions -->
+      <div class="metric-card">
+        <div class="metric-card-header">
+          <span class="metric-card-title">Impressões</span>
+        </div>
+        <div class="metric-row" style="margin-bottom:14px">
+          <div class="metric-col">
+            <label>Total</label>
+            <div class="value large">${fmt(totalImpressions) === '0' ? '—' : fmt(totalImpressions)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Média/perfil</label>
+            <div class="value">${profiles.length && totalImpressions ? fmt(Math.round(totalImpressions/profiles.length)) : '—'}</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartImp"></canvas></div>
+      </div>
+
+      <!-- Total Reach -->
+      <div class="metric-card">
+        <div class="metric-card-header">
+          <span class="metric-card-title">Total Followership</span>
+        </div>
+        <div class="metric-row" style="margin-bottom:14px">
+          <div class="metric-col">
+            <label>Total</label>
+            <div class="value large">${fmt(totalReach)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Instagram</label>
+            <div class="value">${fmt(igProfiles.reduce((s,p)=>s+(p.followers_count||0),0))}</div>
+          </div>
+          <div class="metric-col">
+            <label>TikTok</label>
+            <div class="value">${fmt(ttProfiles.reduce((s,p)=>s+(p.followers_count||0),0))}</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartReach"></canvas></div>
+      </div>
+
+      <!-- Social Activity -->
+      <div class="metric-card">
+        <div class="metric-card-header">
+          <span class="metric-card-title">Social Profiles Activity</span>
+        </div>
+        <div class="metric-row" style="margin-bottom:14px">
+          <div class="metric-col">
+            <label>Total profiles</label>
+            <div class="value large">${fmt(profiles.length)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Postaram</label>
+            <div class="value">${fmt(postedProfiles.length)}</div>
+          </div>
+          <div class="metric-col">
+            <label>Pendentes</label>
+            <div class="value">${fmt(waitingProfiles.length)}</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartActivity"></canvas></div>
+      </div>
+
+    </div>
+  `;
+
+  // CHARTS
+  const chartDefaults = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+    scales: {
+      x: { display: false },
+      y: { display: false, beginAtZero: true }
+    },
+    elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: 0.4, borderWidth: 1.5 } }
+  };
+
+  function mkLine(id, data, color) {
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    chartInstances[id] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: days,
+        datasets: [{ data, borderColor: color, backgroundColor: color+'15', fill: true }]
+      },
+      options: chartDefaults
+    });
+  }
+
+  function mkBar(id, data1, data2, label1, label2, color1, color2) {
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    chartInstances[id] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: days,
+        datasets: [
+          { label: label1, data: data1, backgroundColor: color1, borderRadius: 3 },
+          { label: label2, data: data2, backgroundColor: color2, borderRadius: 3 }
+        ]
+      },
+      options: {
+        ...chartDefaults,
+        plugins: { legend: { display: true, position: 'bottom', labels: { font: { size: 10 }, padding: 8, boxWidth: 8, boxHeight: 8 } }, tooltip: { mode: 'index' } },
+        scales: { x: { display: false }, y: { display: false, stacked: true }, ...({}) },
+      }
+    });
+  }
+
+  mkLine('chartMV', mvByDay, '#2563eb');
+  mkBar('chartContent',
+    days.map((_,i)=>{ const s=sorted.slice(i*chunk,(i+1)*chunk); return s.filter(p=>p.type==='instagram').length; }),
+    days.map((_,i)=>{ const s=sorted.slice(i*chunk,(i+1)*chunk); return s.filter(p=>p.type==='tiktok').length; }),
+    'Instagram','TikTok','#818cf8','#34d399'
+  );
+  mkLine('chartEng', engByDay, '#2563eb');
+  mkLine('chartImp', impByDay, '#0891b2');
+  mkLine('chartReach', reachByDay, '#7c3aed');
+  mkBar('chartActivity',
+    days.map((_,i)=>{ const s=sorted.slice(i*chunk,(i+1)*chunk); return s.filter(p=>p.status==='posted').length; }),
+    days.map((_,i)=>{ const s=sorted.slice(i*chunk,(i+1)*chunk); return s.filter(p=>p.status!=='posted').length; }),
+    'Postaram','Pendentes','#60a5fa','#93c5fd'
+  );
+}
+
+// ---- INFLUENCERS ----
+function renderInfluencers() {
+  const filtered = filterProfiles();
+  const total = filtered.length;
+  const pages = Math.ceil(total / PER_PAGE);
+  const paged = filtered.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="section-header">
+      <span class="section-title">Influencers</span>
+      <span class="section-count">${fmt(total)} perfis</span>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="Buscar por nome ou @username..." value="${searchQuery}" oninput="onSearch(this.value)">
+      <select class="filter-select" onchange="onPlatformFilter(this.value)">
+        <option value="all" ${platformFilter==='all'?'selected':''}>Todas as plataformas</option>
+        <option value="instagram" ${platformFilter==='instagram'?'selected':''}>Instagram</option>
+        <option value="tiktok" ${platformFilter==='tiktok'?'selected':''}>TikTok</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('name')" class="${sortCol==='name'?'sort-'+sortDir:''}">Perfil</th>
+            <th onclick="sortBy('type')" class="${sortCol==='type'?'sort-'+sortDir:''}">Plataforma</th>
+            <th onclick="sortBy('status')" class="${sortCol==='status'?'sort-'+sortDir:''}">Status</th>
+            <th onclick="sortBy('followers_count')" class="${sortCol==='followers_count'?'sort-'+sortDir:''}">Seguidores</th>
+            <th onclick="sortBy('posts_count')" class="${sortCol==='posts_count'?'sort-'+sortDir:''}">Posts</th>
+            <th onclick="sortBy('engagement_count')" class="${sortCol==='engagement_count'?'sort-'+sortDir:''}">Engajamentos</th>
+            <th onclick="sortBy('engagement_rate')" class="${sortCol==='engagement_rate'?'sort-'+sortDir:''}">Eng. Rate</th>
+            <th onclick="sortBy('median_video_views')" class="${sortCol==='median_video_views'?'sort-'+sortDir:''}">Views médias</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${paged.length === 0 ? `<tr><td colspan="8"><div class="state-box"><h3>Nenhum resultado</h3><p>Tente outro filtro ou busca.</p></div></td></tr>` : paged.map(p => renderRow(p)).join('')}
+        </tbody>
+      </table>
+    </div>
+    ${pages > 1 ? renderPagination(pages) : ''}
+  `;
+}
+
+function renderRow(p) {
+  const name = p.preferred_name || p.last_name || p.username || '—';
+  const handle = p.username ? '@'+p.username : '';
+  const avatar = p.avatar_mirror_url_source || '';
+  const platform = p.type || 'instagram';
+  const status = p.status || 'waiting';
+  const statusLabel = status === 'posted' ? 'Postou' : status === 'wait-post' ? 'Aguardando' : status;
+  const statusClass = status === 'posted' ? 'posted' : status.startsWith('wait') ? 'waiting' : 'other';
+  const engRate = p.engagement_rate != null ? (p.engagement_rate * 100).toFixed(2) + '%' : '—';
+
+  return `
+    <tr>
+      <td>
+        <div class="influencer-cell">
+          ${avatar
+            ? `<img class="avatar" src="${avatar}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+            : ''}
+          <div class="avatar-fallback" style="display:${avatar?'none':'flex'}">${getInitials(name)}</div>
+          <div>
+            <div class="influencer-name">${name}</div>
+            <div class="influencer-handle">${handle}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="platform-badge ${platform}">${platform === 'instagram' ? '📸 Instagram' : '🎵 TikTok'}</span></td>
+      <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+      <td class="num-cell">${fmt(p.followers_count)}</td>
+      <td class="num-cell">${fmt(p.posts_count)}</td>
+      <td class="num-cell">${fmt(p.engagement_count)}</td>
+      <td class="num-cell">${engRate}</td>
+      <td class="num-cell">${fmt(p.median_video_views) !== '0' ? fmt(p.median_video_views) : '—'}</td>
+    </tr>
+  `;
+}
+
+function renderPagination(pages) {
+  let btns = '';
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - currentPage) <= 2) {
+      btns += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (Math.abs(i - currentPage) === 3) {
+      btns += `<span style="color:var(--text3);padding:0 4px">…</span>`;
+    }
+  }
+  return `<div class="pagination">
+    <button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>← Anterior</button>
+    ${btns}
+    <button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>Próxima →</button>
+  </div>`;
+}
+
+function filterProfiles() {
+  let list = [...allProfiles];
+  if (platformFilter !== 'all') list = list.filter(p => p.type === platformFilter);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(p =>
+      (p.preferred_name||'').toLowerCase().includes(q) ||
+      (p.last_name||'').toLowerCase().includes(q) ||
+      (p.username||'').toLowerCase().includes(q)
+    );
+  }
+  list.sort((a,b) => {
+    let va = a[sortCol] ?? -1;
+    let vb = b[sortCol] ?? -1;
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va < vb) return sortDir === 'asc' ? -1 : 1;
+    if (va > vb) return sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+  return list;
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  else { sortCol = col; sortDir = 'desc'; }
+  currentPage = 1;
+  renderInfluencers();
+}
+
+function onSearch(val) {
+  searchQuery = val;
+  currentPage = 1;
+  renderInfluencers();
+}
+
+function onPlatformFilter(val) {
+  platformFilter = val;
+  currentPage = 1;
+  renderInfluencers();
+}
+
+function goPage(p) {
+  currentPage = p;
+  renderInfluencers();
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
+// Auto-focus token input
+document.getElementById('tokenInput').focus();
+document.getElementById('tokenInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') initDashboard();
+});
+</script>
+</body>
+</html>
